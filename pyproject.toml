@@ -25,6 +25,3 @@ cproxy = "cproxy.cli:main"
 [tool.setuptools.packages.find]
 where = ["."]
 include = ["cproxy*"]
-
-[tool.setuptools.package-data]
-cproxy = ["py.typed"]

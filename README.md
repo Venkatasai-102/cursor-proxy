@@ -56,7 +56,7 @@ Without Ollama, `cproxy` still produces a **heuristic** (non-LLM) digest and the
 
 ```bash
 # 0. one-time setup
-cd /Users/suvvari.venkatasai/Desktop/work/cursor-proxy
+cd cursor-proxy
 python3 -m venv .venv && source .venv/bin/activate   # activate the venv
 pip install -e .                                      # puts `cproxy` on PATH
 ollama serve &                                        # start local model server
