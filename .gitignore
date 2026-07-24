@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.eggs/
+
+# Virtualenv
+.venv/
+venv/
+env/
+
+# cproxy outputs
+.cproxy_out/
+*.digest.md
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/

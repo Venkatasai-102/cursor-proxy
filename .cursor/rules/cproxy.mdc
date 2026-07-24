@@ -1,0 +1,37 @@
+---
+description: Use cproxy to distill large logs/codebases before reading them, to cut token usage
+alwaysApply: true
+---
+
+# Token-efficient context via cproxy
+
+When a task involves **large log bundles** (multi-MB/GB, or many log files) or a
+**large/legacy codebase**, do NOT read the raw files directly into context first.
+That is the dominant driver of token/billing usage. Instead, use the local
+`cproxy` tool to distill them, then drill down only where needed.
+
+## Workflow
+
+1. Distill first (runs a local model, produces a compact digest + reference index):
+   - Logs: `cproxy distill logs <path> --query "<what you're investigating>" --out .cproxy_out`
+   - Code: `cproxy distill code <path> --query "<feature/bug>" --out .cproxy_out`
+   Read the printed `digest.md`. It contains error signatures, bursts, ranked
+   files, and a list of chunk ids.
+
+2. Drill down ONLY when the digest is insufficient — you have full freedom to
+   read the raw source, just do it surgically:
+   - `cproxy fetch <chunk-id> --out .cproxy_out` (add `--expand N` for more context)
+   - `cproxy grep "<regex>" --out .cproxy_out -C 3`
+   Each grep hit is tagged with the chunk id it belongs to, so you can `fetch`
+   more around it.
+
+3. Prefer fetching specific chunks/line-ranges over re-reading whole files.
+
+## When NOT to use it
+- Small files or a handful of lines: just read them directly.
+- If `cproxy status` shows Ollama is down, distillation still works with a
+  heuristic (non-LLM) digest; the fetch/grep drill-down is unaffected.
+
+## Optional token savers
+- `cproxy expand` can locally expand a terse draft into full docs/README, so you
+  can ask for compact drafts and expand them on-device for free.
