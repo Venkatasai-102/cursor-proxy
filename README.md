@@ -52,6 +52,43 @@ ollama pull llama3.2:3b         # default model (see cproxy status)
 Without Ollama, `cproxy` still produces a **heuristic** (non-LLM) digest and the
 `fetch`/`grep` drill-down works unchanged.
 
+### Using a remote Ollama (e.g. cproxy on a VM, Ollama on your Mac)
+
+If you can't install Ollama on the machine where `cproxy` runs (a Linux VM,
+a CI box, a container), you can point it at an Ollama instance running elsewhere
+on the network. All SLM calls are plain HTTP — no local GPU or Ollama binary is
+needed on the `cproxy` side.
+
+**On the Mac (or wherever Ollama runs):**
+
+```bash
+# Make Ollama listen on all interfaces (default is 127.0.0.1 only)
+OLLAMA_HOST=0.0.0.0 ollama serve
+
+# Verify from the remote machine (replace <mac-ip>)
+# curl http://<mac-ip>:11434/api/tags
+```
+
+**On the VM (where cproxy runs):**
+
+```bash
+# Option 1: per-command flag
+cproxy distill logs /path/to/logs --ollama-host http://<mac-ip>:11434
+
+# Option 2: environment variable
+export CPROXY_OLLAMA_HOST=http://<mac-ip>:11434
+
+# Option 3: config file (~/.cproxy/config.yaml or .cproxy.yaml)
+#   ollama_host: http://<mac-ip>:11434
+
+# Verify
+cproxy status --ollama-host http://<mac-ip>:11434
+```
+
+Ensure port `11434` is reachable (not blocked by firewall/VPN). The heavy work
+(streaming, chunking, indexing) runs locally on the VM; only the SLM
+summarization prompts go over the network.
+
 ## Exact steps
 
 ```bash
